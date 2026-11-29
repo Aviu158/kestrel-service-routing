@@ -1,0 +1,22 @@
+# Python / IDE
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+
+# Ops Policy §10: Do not publish raw customer/operational data to public repos
+data/
+train.csv
+test_unlabelled.csv
+resolution_log.csv
+sample_submission.csv
+teams.csv
+email-thread.txt
+ops-policy.pdf
+README.txt
+
+# Keep predictions.csv and model_bundle.joblib tracked!
+!predictions.csv
+!model_bundle.joblib
+

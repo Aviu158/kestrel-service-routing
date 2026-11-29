@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kestrel Home — D2C Service Routing Console</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --brand: #0f4c81;
+      --brand-hover: #0c3d68;
+      --brand-soft: #eff6ff;
+      --brand-border: #bfdbfe;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --ok-border: #a7f3d0;
+      --warn-bg: #fffbeb;
+      --warn-text: #92400e;
+      --warn-border: #fde68a;
+      --err-bg: #fef2f2;
+      --err-text: #991b1b;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Operations Bar */
+    .topbar {
+      background: #0f172a;
+      color: #f8fafc;
+      border-bottom: 1px solid #1e293b;
+      padding: 12px 24px;
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #fff;
+      letter-spacing: -0.02em;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+    }
+    .brand-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+    }
+    .dot.offline {
+      background: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      max-width: 1180px;
+      margin: 24px auto 40px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .panel-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .panel-header h2 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .panel-header span {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .panel-body {
+      padding: 20px;
+    }
+
+    /* Form Controls */
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 540px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input[type="text"]:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    textarea {
+      min-height: 112px;
+      resize: vertical;
+    }
+
+    /* Warranty Segmented Control */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .seg-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text-secondary);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .seg-btn.active {
+      background: var(--brand-soft);
+      border-color: #2563eb;
+      color: #1d4ed8;
+    }
+
+    /* Sample Presets */
+    .presets-wrap {
+      margin-top: 12px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+    .presets-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .preset-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .preset-chip {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .preset-chip:hover {
+      background: var(--brand-soft);
+      border-color: var(--brand-border);
+      color: var(--brand);
+    }
+
+    .submit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .char-count {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    button.primary {
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      padding: 11px 22px;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s;
+    }
+    button.primary:hover { background: var(--brand-hover); }
+    button.primary:disabled { opacity: 0.65; cursor: wait; }
+
+    /* Right Panel: Decision Display */
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+    }
+    .empty-state h3 {
+      margin: 0 0 6px;
+      color: var(--text);
+      font-size: 1rem;
+    }
+    .empty-state p {
+      margin: 0 0 18px;
+      font-size: 0.88rem;
+    }
+    .queue-tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+    .queue-tag {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .decision-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      background: var(--surface-alt);
+      margin-bottom: 16px;
+    }
+    .decision-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .req-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .team-name {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--brand);
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+    }
+    .badge {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .badge.ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+    .badge.warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
+    .clarify-alert {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+    }
+    .clarify-alert strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 0 0 8px;
+    }
+
+    .reasons-list {
+      margin: 0 0 18px;
+      padding-left: 18px;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+    .reasons-list li {
+      margin-bottom: 6px;
+    }
+
+    /* Probability Bars */
+    .prob-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .prob-row {
+      display: grid;
+      grid-template-columns: 155px 1fr 52px;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+    }
+    .prob-team {
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .prob-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .prob-fill {
+      height: 100%;
+      background: #2563eb;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .prob-fill.secondary { background: #94a3b8; }
+    .prob-pct {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* Session History Log */
+    .history-panel {
+      margin-top: 20px;
+    }
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    .history-table th {
+      text-align: left;
+      padding: 8px 10px;
+      color: var(--muted);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+    }
+    .history-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    .history-table tr:last-child td { border-bottom: none; }
+
+    .err-banner {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--err-bg);
+      color: var(--err-text);
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">KH</div>
+        <div>
+          <div class="brand-title">Kestrel Home Appliances — Service Routing Console</div>
+          <div class="brand-sub">Pune D2C &amp; Service-Partner Operations · Confidence-Scored Local Classifier (Ops Policy v4.1)</div>
+        </div>
+      </div>
+      <div class="status-group">
+        <div class="status-pill">
+          <span id="health-dot" class="dot"></span>
+          <span id="health-text">Checking model...</span>
+        </div>
+        <div class="status-pill">No Paid AI API</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left: Ticket Intake -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Incoming Service Request</h2>
+        <span>POST /route</span>
+      </div>
+      <div class="panel-body">
+        <form id="route-form">
+          <div class="row-2">
+            <div>
+              <label for="request_id">Request ID</label>
+              <input type="text" id="request_id" value="SR513001" placeholder="e.g. SR513001" />
+            </div>
+            <div>
+              <label for="channel">Intake Channel</label>
+              <select id="channel">
+                <option value="whatsapp">WhatsApp</option>
+                <option value="chat">Web Chat</option>
+                <option value="ivr">IVR Transcript</option>
+                <option value="email">Email</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="product_family">Product Line</label>
+            <select id="product_family">
+              <option value="Water Purifier">Water Purifier</option>
+              <option value="Air Fryer">Air Fryer</option>
+              <option value="Mixer Grinder">Mixer Grinder</option>
+              <option value="Induction Cooktop">Induction Cooktop</option>
+              <option value="Room Heater">Room Heater</option>
+              <option value="Ceiling Fan">Ceiling Fan</option>
+              <option value="Robot Vacuum">Robot Vacuum</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Warranty / Shield Plan</label>
+            <div class="segmented" id="warranty-seg">
+              <button type="button" class="seg-btn active" data-val="in_warranty">In Warranty</button>
+              <button type="button" class="seg-btn" data-val="out_of_warranty">Out of Warranty</button>
+              <button type="button" class="seg-btn" data-val="shield">Kestrel Shield</button>
+            </div>
+            <input type="hidden" id="warranty_status" value="in_warranty" />
+          </div>
+
+          <div class="field" style="margin-bottom: 6px;">
+            <label for="request_text">Customer Message / Call Note</label>
+            <textarea id="request_text" placeholder="Enter customer message, email body, or IVR transcript..."></textarea>
+          </div>
+
+          <div class="submit-row">
+            <span id="char-count" class="char-count">0 characters</span>
+            <button type="submit" id="submit-btn" class="primary">Route Request &rarr;</button>
+          </div>
+
+          <div id="error" class="err-banner hidden"></div>
+
+          <div class="presets-wrap">
+            <div class="presets-title">Quick Test Cases (Realistic Ops Scenarios)</div>
+            <div class="preset-grid">
+              <button type="button" class="preset-chip" onclick="loadPreset('incidental')">Incidental UPI Payment</button>
+              <button type="button" class="preset-chip" onclick="loadPreset('billing')">Double Charge / GST</button>
+              <button type="button" class="preset-chip" onclick="loadPreset('vague')">Vague IVR Callback</button>
+              <button type="button" class="preset-chip" onclick="loadPreset('install')">Unboxing &amp; Demo</button>
+              <button type="button" class="preset-chip" onclick="loadPreset('filters')">RO Filter Kit</button>
+              <button type="button" class="preset-chip" onclick="loadPreset('warranty')">Warranty Claim</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Right: Routing Decision & Session Log -->
+    <div>
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Routing Decision &amp; Explanation</h2>
+          <span>Threshold: 50% confidence</span>
+        </div>
+        <div class="panel-body">
+          <div id="empty-state" class="empty-state">
+            <h3>Ready to Route Incoming Requests</h3>
+            <p>Submit a ticket on the left or pick a realistic scenario to see the recommended Kestrel queue, confidence gate, and employee-readable reasons.</p>
+            <div class="queue-tags">
+              <span class="queue-tag">Installs &amp; Demo</span>
+              <span class="queue-tag">Repairs</span>
+              <span class="queue-tag">Filters &amp; Consumables</span>
+              <span class="queue-tag">Billing</span>
+              <span class="queue-tag">Returns &amp; Replacement</span>
+              <span class="queue-tag">Warranty Claims</span>
+              <span class="queue-tag">Product Advice</span>
+            </div>
+          </div>
+
+          <div id="result-view" class="hidden">
+            <div class="decision-box">
+              <div class="decision-top">
+                <div>
+                  <div id="res-meta" class="req-meta">SR513001 · WHATSAPP</div>
+                  <div id="res-team" class="team-name">Repairs</div>
+                </div>
+                <div id="res-badge" class="badge ok">95.0% · Auto-Route</div>
+              </div>
+            </div>
+
+            <div id="clarify-box" class="clarify-alert hidden">
+              <strong>Action Required — Ask Customer 1 Question</strong>
+              <span id="clarify-text"></span>
+              <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
+                <input type="text" id="clarify-reply" placeholder="Enter customer's reply (e.g., need RO filter replacement kit)..." style="flex: 1; min-width: 220px; padding: 8px 10px; font-size: 0.86rem;" />
+                <button type="button" id="reroute-btn" class="primary" style="padding: 8px 14px; font-size: 0.84rem;" onclick="submitClarification()">Re-Route with Reply</button>
+              </div>
+            </div>
+
+            <div class="section-label">Why This Queue (Ops Audit Trail)</div>
+            <ul id="res-reasons" class="reasons-list"></ul>
+
+            <div class="section-label">Queue Confidence Breakdown</div>
+            <div id="res-probs" class="prob-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="history-panel" class="panel history-panel hidden">
+        <div class="panel-header">
+          <h2>Session Triage Log</h2>
+          <span id="history-count">0 routed</span>
+        </div>
+        <div class="panel-body" style="padding: 8px 16px;">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Product</th>
+                <th>Assigned Queue</th>
+                <th>Confidence</th>
+              </tr>
+            </thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const PRESETS = {
+      incidental: {
+        id: "SR513001",
+        channel: "whatsapp",
+        product_family: "Water Purifier",
+        warranty_status: "out_of_warranty",
+        request_text: "water purifier leaking from bottom pipe, already paid technician visit fee via upi"
+      },
+      billing: {
+        id: "SR513002",
+        channel: "email",
+        product_family: "Air Fryer",
+        warranty_status: "in_warranty",
+        request_text: "charged twice on credit card for order KO2609112, need gst invoice and refund of extra charge"
+      },
+      vague: {
+        id: "SR513003",
+        channel: "ivr",
+        product_family: "Water Purifier",
+        warranty_status: "in_warranty",
+        request_text: "please call me about my purifier"
+      },
+      install: {
+        id: "SR513004",
+        channel: "chat",
+        product_family: "Robot Vacuum",
+        warranty_status: "in_warranty",
+        request_text: "need technician for unboxing and first time demo setup of robot vacuum"
+      },
+      filters: {
+        id: "SR513005",
+        channel: "whatsapp",
+        product_family: "Water Purifier",
+        warranty_status: "shield",
+        request_text: "need sediment and carbon RO filter replacement kit for apex purifier"
+      },
+      warranty: {
+        id: "SR513006",
+        channel: "email",
+        product_family: "Mixer Grinder",
+        warranty_status: "in_warranty",
+        request_text: "motor burned out within 6 months, attaching invoice for warranty claim"
+      }
+    };
+
+    const sessionHistory = [];
+    let ticketCounter = 513007;
+
+    // Health check on load
+    fetch("/health")
+      .then((r) => r.json())
+      .then((d) => {
+        const dot = document.getElementById("health-dot");
+        const txt = document.getElementById("health-text");
+        if (d.model_loaded) {
+          dot.className = "dot";
+          txt.textContent = "Router Online · Local Model Ready";
+        } else {
+          dot.className = "dot offline";
+          txt.textContent = "Model Not Loaded";
+        }
+      })
+      .catch(() => {
+        document.getElementById("health-dot").className = "dot offline";
+        document.getElementById("health-text").textContent = "Service Offline";
+      });
+
+    // Segmented warranty control
+    document.querySelectorAll("#warranty-seg .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setWarranty(btn.dataset.val);
+      });
+    });
+
+    function setWarranty(val) {
+      document.getElementById("warranty_status").value = val;
+      document.querySelectorAll("#warranty-seg .seg-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.val === val);
+      });
+    }
+
+    const reqTextEl = document.getElementById("request_text");
+    reqTextEl.addEventListener("input", () => {
+      document.getElementById("char-count").textContent = `${reqTextEl.value.length} characters`;
+    });
+
+    async function loadPreset(key) {
+      const p = PRESETS[key];
+      document.getElementById("request_id").value = p.id;
+      document.getElementById("channel").value = p.channel;
+      document.getElementById("product_family").value = p.product_family;
+      setWarranty(p.warranty_status);
+      reqTextEl.value = p.request_text;
+      document.getElementById("char-count").textContent = `${p.request_text.length} characters`;
+      document.getElementById("clarify-reply").value = "";
+      await runRoute(null);
+    }
+
+    async function submitClarification() {
+      const reply = document.getElementById("clarify-reply").value.trim();
+      if (!reply) return;
+      await runRoute(reply);
+    }
+
+    document.getElementById("route-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      document.getElementById("clarify-reply").value = "";
+      await runRoute(null);
+    });
+
+    async function runRoute(clarificationReply) {
+      const errEl = document.getElementById("error");
+      const btn = document.getElementById("submit-btn");
+      const rerouteBtn = document.getElementById("reroute-btn");
+      errEl.classList.add("hidden");
+
+      const reqId = document.getElementById("request_id").value.trim() || `SR${ticketCounter++}`;
+      const channel = document.getElementById("channel").value;
+      const productFamily = document.getElementById("product_family").value;
+      const warrantyStatus = document.getElementById("warranty_status").value;
+      const requestText = reqTextEl.value.trim();
+
+      if (!requestText) {
+        errEl.textContent = "Please enter customer message or call transcript before routing.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Routing...";
+      if (rerouteBtn) rerouteBtn.disabled = true;
+
+      try {
+        const res = await fetch("/route", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            request_id: reqId,
+            channel,
+            product_family: productFamily,
+            warranty_status: warrantyStatus,
+            request_text: requestText,
+            clarification_reply: clarificationReply
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Routing failed");
+
+        document.getElementById("empty-state").classList.add("hidden");
+        document.getElementById("result-view").classList.remove("hidden");
+
+        document.getElementById("res-meta").textContent = `${data.request_id} · ${channel.toUpperCase()} · ${productFamily}`;
+        document.getElementById("res-team").textContent = data.team;
+
+        const pct = (data.confidence * 100).toFixed(1);
+        const badge = document.getElementById("res-badge");
+        if (data.needs_clarification) {
+          badge.className = "badge warn";
+          badge.textContent = `${pct}% · Ask 1 Question`;
+        } else {
+          badge.className = "badge ok";
+          badge.textContent = `${pct}% · Auto-Route`;
+        }
+
+        const clarifyBox = document.getElementById("clarify-box");
+        if (data.needs_clarification && data.clarifying_question) {
+          document.getElementById("clarify-text").textContent = data.clarifying_question;
+          clarifyBox.classList.remove("hidden");
+        } else {
+          clarifyBox.classList.add("hidden");
+        }
+
+        const reasonsEl = document.getElementById("res-reasons");
+        reasonsEl.innerHTML = "";
+        data.reasons.forEach((r) => {
+          const li = document.createElement("li");
+          li.textContent = r;
+          reasonsEl.appendChild(li);
+        });
+
+        const probsEl = document.getElementById("res-probs");
+        probsEl.innerHTML = "";
+        data.top_alternatives.forEach((alt, idx) => {
+          const altPct = (alt.probability * 100).toFixed(1);
+          const row = document.createElement("div");
+          row.className = "prob-row";
+          row.innerHTML = `
+            <div class="prob-team">${alt.team}</div>
+            <div class="prob-track"><div class="prob-fill ${idx > 0 ? "secondary" : ""}" style="width:${altPct}%"></div></div>
+            <div class="prob-pct">${altPct}%</div>
+          `;
+          probsEl.appendChild(row);
+        });
+
+        // Append to session triage log
+        sessionHistory.unshift({
+          id: data.request_id,
+          product: productFamily,
+          team: data.team,
+          pct: `${pct}%`,
+          low: data.needs_clarification
+        });
+        if (sessionHistory.length > 6) sessionHistory.pop();
+        renderHistory();
+      } catch (err) {
+        errEl.textContent = "Error: " + err.message;
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = "Route Request &rarr;";
+        if (rerouteBtn) rerouteBtn.disabled = false;
+      }
+    }
+
+    function renderHistory() {
+      const panel = document.getElementById("history-panel");
+      const tbody = document.getElementById("history-body");
+      document.getElementById("history-count").textContent = `${sessionHistory.length} routed`;
+      tbody.innerHTML = "";
+      sessionHistory.forEach((item) => {
+        const tr = document.createElement("tr");
+
+        const tdId = document.createElement("td");
+        const strongId = document.createElement("strong");
+        strongId.textContent = item.id;
+        tdId.appendChild(strongId);
+
+        const tdProd = document.createElement("td");
+        tdProd.textContent = item.product;
+
+        const tdTeam = document.createElement("td");
+        tdTeam.textContent = item.team;
+
+        const tdPct = document.createElement("td");
+        tdPct.style.color = item.low ? "#92400e" : "#065f46";
+        tdPct.style.fontWeight = "600";
+        tdPct.textContent = `${item.pct}${item.low ? " (Clarify)" : ""}`;
+
+        tr.append(tdId, tdProd, tdTeam, tdPct);
+        tbody.appendChild(tr);
+      });
+      panel.classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
