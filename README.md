@@ -4,10 +4,10 @@ Automated service-request router for Kestrel Home Appliances. Designed to replac
 
 ## Key Results
 - **Old vendor bot accuracy:** 77.17% overall across 15 months (`2025-04-01` to `2026-06-30`, `n = 10,822`; 76.67% on Apr–Jun 2026; 74.15% in June 2026).
-- **New model (confident tier, `confidence >= 0.50`, 85.15% of volume):** **95.05% accuracy** on Q2 2026 chronological holdout (**95.80%** on supplementary 5-fold CV).
-- **New model (forced 7-class on all tickets including vague callbacks):** **84.64% accuracy** (+7.96 pp over old bot) on time holdout; **84.55%** on 5-fold CV.
-- **Incidental payment fix (Ops Policy §3):** Accuracy on tickets mentioning `"paid by"` / `"already paid"` jumped from **3.94%** (old bot) to **85.04%**.
-- **Low-confidence tickets (`< 0.50`, ~14.9% of volume):** Flagged with `needs_clarification: true` and a single clarifying question instead of guessing blindly.
+- **New model (confident tier, `confidence >= 0.50`, 85.15% of Q2 holdout):** **95.05% accuracy** on Q2 2026 chronological holdout (**95.80%** at **84.87% coverage** on supplementary 5-fold CV).
+- **New model (forced 7-class on all tickets including vague callbacks):** **84.64% accuracy** (+7.97 pp rounded / +7.96 pp unrounded over old bot) on Q2 holdout; **84.55%** on 5-fold CV.
+- **Incidental payment fix (Ops Policy §3, Q2 2026 subset `n = 127`):** Accuracy on tickets mentioning `"paid by"` / `"already paid"` improved from **3.94%** (old bot) to **85.04%**.
+- **Low-confidence tickets (`< 0.50`, ~14.9% of volume):** The live API flags `needs_clarification: true` with a clarifying question; for batch scoring, `predictions.csv` still assigns one of the 7 team labels to every test row.
 
 ---
 

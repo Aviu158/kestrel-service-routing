@@ -92,9 +92,8 @@ Overall forced 7-class error rate on the holdout is **15.36%** (328 / 2,135). Th
   - **Directly supported by data:** **Rs 12.75 lakh/year** (**Rs 9.55 lakh/year** observed transfers + **Rs 3.20 lakh/year** vendor licence).
   - **Ops Policy §4 extra-contact estimate (unverified assumption):** Up to **Rs 5.16 lakh/year** (`2,471` misrouted tickets × Rs 260 over 14.95 months = Rs 6,42,460), assuming each misroute triggers 1 extra contact (`resolution_log.csv` records `transfers`, not `extra_contact_count`).
 - **Projected New Model Impact (conditional on pilot validation):**
-  - **Eliminates Rs 3.20 lakh/year** vendor bot licence once switched off (no paid third-party AI/API fees; local hosting/maintenance only).
-  - **Forced 100% auto-routing (84.64% acc):** cuts misroutes by ~33%, projecting **~Rs 3.1 lakh/year** in transfer savings alone (**~Rs 6.3 lakh/year** combined with the licence, or **~Rs 8.0 lakh/year** including the policy extra-contact estimate).
-  - **Confidence-gated routing (85.15% auto-routed at 95.05% acc + 14.85% flagged for clarification):** designed to reduce blind guessing on vague requests; actual post-clarification transfer and extra-contact savings should be measured directly during the 1-week shadow pilot.
+  - **Potentially avoidable vendor licence:** **Rs 3.20 lakh/year**, conditional on pilot acceptance and contractual exit terms (local inference requires no paid third-party AI/API fees; internal hosting/maintenance not separately quantified).
+  - **Transfer & extra-contact savings:** Not yet established from offline data alone (since misroute counts and transfer counts are distinct measures); actual reductions and post-clarification outcomes will be measured directly during the 1-week shadow pilot.
 
 ---
 
